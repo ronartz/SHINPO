@@ -52,10 +52,7 @@ model_capabilities.yaml
 # Repomix
 repomix-output.xml
 
-# Daemon binaries and spool
-daemon/shinpo-shield
-daemon/quarantine_spool.jsonl
-bin/shinpo-browser-host
+# Runtime spool files
 *.jsonl
 
 # Backups and archives
@@ -67,14 +64,7 @@ backups/
 *.patch
 
 # Release packages and binaries
-release/*
-!release/linux/
-release/linux/*
-!release/linux/SHA256SUMS
-!release/rc/
-release/rc/*
-!release/rc/SHA256SUMS
-!release/rc/BUILD_INFO.json
+release/
 
 # Local agent and workspace metadata
 .agent/

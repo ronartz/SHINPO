@@ -8,4 +8,4 @@ Report suspected vulnerabilities privately to the repository owner through the r
 
 ## Current limitations
 
-The strict Rust dependency audit currently reports unresolved upstream advisories; see `docs/qa/RISK_ACCEPTANCE.md`. Guardian app intervention is warning-only. Windows runtime qualification, signed updater verification, and encrypted backup/restore are not established by source tests alone. Consult `KNOWN_LIMITS.md` and the current QA release gate before relying on these capabilities.
+The strict Rust dependency audit currently tracks documented upstream exceptions (`RUSTSEC-2024-0429` and informational unmaintained notices) in [`deny.toml`](deny.toml) and [`osv-scanner.toml`](osv-scanner.toml). Focus Guardian behavior is consent-gated and mode-dependent; Windows runtime qualification and encrypted backup/restore are not established by source tests alone. Consult [`docs/KNOWN_LIMITS.md`](docs/KNOWN_LIMITS.md) and [`docs/qa/latest-release-gate.md`](docs/qa/latest-release-gate.md) before relying on these capabilities.

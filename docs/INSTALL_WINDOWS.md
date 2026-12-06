@@ -1,6 +1,6 @@
 # Windows Installation & Setup Guide — SHINPO Desktop (x64)
 
-**Status:** **SUPPORTED & QUALIFIED (Windows 10 & Windows 11 64-bit)**
+**Status:** **Beta Installer (Windows runtime qualification pending)**
 
 SHINPO is packaged for 64-bit Windows systems as a standalone native desktop application powered by Tauri 2, Rust, and Microsoft Edge WebView2, featuring an encrypted local-first AES-256 SQLCipher vault.
 
@@ -11,8 +11,8 @@ SHINPO is packaged for 64-bit Windows systems as a standalone native desktop app
 1. Navigate to the official releases page:
    👉 **[SHINPO GitHub Releases](https://github.com/ronartz/SHINPO/releases)**
 2. Download the latest Windows package:
-   * **`SHINPO_0.1.0-beta.3_windows_x64_setup.exe.zip`** (or newer release)
-3. Extract the ZIP file to access `SHINPO_0.1.0-beta.3_windows_x64_setup.exe`.
+   * **`SHINPO_<version>_windows_x64_setup.exe.zip`**
+3. Extract the ZIP file to access `SHINPO_<version>_windows_x64_setup.exe`.
 4. Double-click the installer to begin setup.
 
 ### 🛡️ Windows SmartScreen Note

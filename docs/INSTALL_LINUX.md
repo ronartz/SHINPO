@@ -1,10 +1,7 @@
-# SHINPO — Linux Private Beta Installation Guide
+# SHINPO — Linux Installation Guide
 
-**Version:** `0.1.0-beta.1`  
-**Target Architecture:** Linux x86_64  
-**Qualified Platform:** Fedora 40/41 (and compatible RHEL 9+ / Rocky Linux derivatives)  
-**Distribution Type:** Friends & Family Private Beta (Local Handoff Only)  
-**Debian/Ubuntu Status:** `.deb` packages were **not** built or qualified for this beta. Only the RPM package and portable tarball are available.
+**Target Architecture:** Linux x86_64
+**Packages:** `.rpm`, `.deb`, `.AppImage`, and portable `.tar.gz`
 
 ---
 
@@ -31,7 +28,7 @@ sudo dnf install webkit2gtk4.1 openssl-libs libsecret
 Install the provided RPM package via `dnf`:
 
 ```bash
-sudo dnf install ./SHINPO-0.1.0-beta.1-1.x86_64.rpm
+sudo dnf install ./SHINPO-*-1.x86_64.rpm
 ```
 
 Once installed, you can launch SHINPO from your application menu or run:
@@ -52,8 +49,7 @@ If you prefer not to install system packages:
 
 1. Extract the tarball:
    ```bash
-   tar -xzf SHINPO-0.1.0-beta.1-linux-x86_64.tar.gz
-   cd SHINPO-0.1.0-beta.1-linux-x86_64
+   tar -xzf SHINPO_*_linux_x86_64.tar.gz
    ```
 2. Launch the application directly:
    ```bash
@@ -105,7 +101,7 @@ The package bundles an optional browser companion for Chromium and Firefox.
   ```bash
   cp -r ~/.local/share/com.shinpo.app/vaults ~/shinpo-vault-backup
   ```
-- Focus Guardian is **strictly warning-only**: it will display notifications and non-destructive overlays when configured distraction apps are detected, but **it will never kill or close your applications**.
+- Focus Guardian is consent-gated: Guided and Standard modes warn without disrupting open apps; Strict mode supports process-identity-checked closure on supported Linux setups for disposable targets. See [`KNOWN_LIMITS.md`](KNOWN_LIMITS.md).
 
 ---
 

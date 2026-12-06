@@ -115,14 +115,14 @@ run_security_gate() {
 
   if command -v osv-scanner >/dev/null 2>&1; then
     echo ">> Running OSV-Scanner dependency scan..."
-    if ! osv-scanner scan -r .; then
+    if ! osv-scanner scan -r . --config "$REPO_ROOT/osv-scanner.toml"; then
       sec_pass=false
     fi
   fi
 
   if command -v cargo-deny >/dev/null 2>&1; then
     echo ">> Running Cargo Deny scan (bans, licenses, sources)..."
-    if ! cargo deny --manifest-path frontend/src-tauri/Cargo.toml check bans licenses sources; then
+    if ! cargo deny --manifest-path frontend/src-tauri/Cargo.toml check --config "$REPO_ROOT/deny.toml" bans licenses sources; then
       sec_pass=false
     fi
   fi

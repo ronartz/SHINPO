@@ -28,7 +28,6 @@ TARGET_DIRS=(
   "frontend/src-tauri/src"
   "crates"
   "browser-extension/src"
-  "daemon"
   ".github/workflows"
 )
 

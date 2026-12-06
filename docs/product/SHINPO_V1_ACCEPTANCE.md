@@ -251,7 +251,7 @@ The RC-2 package evidence recorded in earlier sections is historical and predate
    - Unreachable backend startup tested and verified to report clean network errors without fake success.
    - Native Focus Shield (`shinpo-shield status` OPERATIONAL, `sweep -d` safe dry-run), Sentinel emergency override (switched to `AUDIT_ONLY`), and Browser Companion (`shinpo-browser-host status`) verified.
    - Windows installer prepared via `package-windows.ps1` with `-SkipSigning` flag; Windows remains `NOT TESTED` until actual Windows execution succeeds.
-   - Remote cloud hosting requires user authorization and infrastructure provisioning before deployment (`DEPLOYMENT.md`); no remote backend or persistent remote PostgreSQL has been deployed or tested.
+   - Remote cloud hosting requires user authorization and infrastructure provisioning before deployment (`docs/deployment/DEPLOYMENT.md`); no remote backend or persistent remote PostgreSQL has been deployed or tested.
 8. **Gate H — Global Readability & Design System Consistency:** `INCOMPLETE — REOPENED` — Sampled empty-state screens were legible at tested widths; the targeted first-login overlay was too dim/blurred in the captured render and received a restrained correction. Content-rich states, every screen/state, responsive scaling beyond tested browser widths, and human acceptance remain open.
 
 ## 7. Recovery correction log — 2026-10-21

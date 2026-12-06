@@ -9,7 +9,7 @@ Thank you for contributing to SHINPO! This document provides standards, local wo
 1. **Standalone Local-First Architecture:** SHINPO operates 100% offline via Tauri 2.0 with a native Rust backend and encrypted SQLCipher vault. Core functionality must never require remote network servers or third-party cloud infrastructure.
 2. **Minimal Necessary Change:** Solve problems at the root with the shortest clear working diff.
 3. **Evidence Before Assertions:** Never claim a test passed, a screen is fixed, or a build succeeded without fresh empirical execution and inspecting the actual terminal output.
-4. **Guardian Warning-Only Safety:** Focus Guardian monitoring is strictly warning-only. Never implement destructive process termination, force-kills, or disruptive OS signals.
+4. **Guardian Safety Boundaries:** Focus Guardian observation and intervention must remain strictly consent-gated, protected-process-safe, and identity-verified before acting.
 5. **Preserve the 4 Canonical Themes:** All UI additions must be tested against Aurora Dark, Aurora Light, Classic Dark, and Classic Light.
 
 ---
@@ -74,13 +74,3 @@ cargo run --bin shinpo-desktop -- --smoke-test
 - Run `gitleaks detect --redact` before pushing changes.
 - Never commit private keys, passwords, API tokens, or actual user vault files.
 - Non-secret public fixtures (such as the Chromium WebExtension public key) are narrowly allowlisted in `.gitleaks.toml`.
-
----
-
-## 6. Git Hooks (Optional Recommended Setup)
-
-To automatically enforce formatting and linting prior to committing, you can configure git to use the repository's hooks:
-```bash
-git config core.hooksPath .github/hooks
-```
-*(Ensure the hooks scripts in `.github/hooks` are executable via `chmod +x`.)*

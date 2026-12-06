@@ -5,12 +5,12 @@
   <p>A high-performance, local-first personal execution workspace & deep focus engine for Linux & Windows.</p>
 
   <p>
-    <a href="https://github.com/ronartz/SHINPO/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0--beta.3-10b981?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release" /></a>
+    <a href="https://github.com/ronartz/SHINPO/releases/latest"><img src="https://img.shields.io/badge/Release-v0.1.0--beta.5-10b981?style=for-the-badge&logo=github&logoColor=white" alt="Latest Release" /></a>
     <img src="https://img.shields.io/badge/Platform-Linux%20%7C%20Windows%20x64-f97316?style=for-the-badge&logo=linux&logoColor=white" alt="Linux & Windows x64" />
     <img src="https://img.shields.io/badge/Desktop-Tauri%202%20·%20Rust-ffc131?style=for-the-badge&logo=tauri&logoColor=171717" alt="Tauri 2" />
     <img src="https://img.shields.io/badge/UI-React%2019%20·%20Vite-61dafb?style=for-the-badge&logo=react&logoColor=171717" alt="React 19" />
     <img src="https://img.shields.io/badge/Security-AES--256%20SQLCipher-8b5cf6?style=for-the-badge&logo=shield&logoColor=white" alt="AES-256 SQLCipher" />
-    <img src="https://img.shields.io/badge/Focus%20Guardian-Warning--Only-ec4899?style=for-the-badge" alt="Warning-Only Guardian" />
+    <img src="https://img.shields.io/badge/Focus%20Guardian-Consent--Gated-ec4899?style=for-the-badge" alt="Consent-Gated Guardian" />
   </p>
 
   <p>
@@ -66,7 +66,7 @@ SHINPO is packaged for **Linux x86_64** and **Windows 10/11 x64** with verified 
 ### 🪟 Windows 10 / 11 Installation Guide
 
 1. Download [`SHINPO_windows_x64_setup.exe.zip`](https://github.com/ronartz/SHINPO/releases/latest) from Releases and extract it.
-2. Run `SHINPO_0.1.0-beta.3_windows_x64_setup.exe`.
+2. Run the extracted `SHINPO_<version>_windows_x64_setup.exe` installer.
 3. **Windows SmartScreen Note**: Because SHINPO is an independent private-beta release without an enterprise EV certificate:
    * When the blue *"Windows protected your PC"* banner appears, click **More info**.
    * Click **Run anyway**.
@@ -131,7 +131,7 @@ The browser companion pairs securely with SHINPO to detect distracting browser t
     </td>
     <td width="50%" valign="top">
       <h3>🛡️ Focus Guardian</h3>
-      <p>Gentle, non-destructive desktop observation. <strong>Warning-only:</strong> SHINPO alerts you with subtle overlays when distracting apps appear, but <em>never terminates your programs</em>.</p>
+      <p>Consent-gated desktop observation during active focus blocks. Guided and Standard modes warn without disrupting open apps; Strict mode supports process-identity-checked closure on supported Linux setups.</p>
     </td>
   </tr>
   <tr>
@@ -249,7 +249,7 @@ flowchart TD
 
     subgraph NativeCore ["Native Core & Security (Rust)"]
         Core["Application Backend (Tauri 2)"]
-        Shield["Focus Guardian (Warning-Only Process Monitor)"]
+        Shield["Focus Guardian (Consent-Gated Process Monitor)"]
         Eonpai["EONPAI AI Engine (Offline Rules / Ollama API)"]
         VaultEngine["Vault Engine (Argon2id Key Derivation)"]
     end
@@ -280,7 +280,7 @@ flowchart TD
 | **Desktop Shell** | [Tauri 2](https://v2.tauri.app/) · Rust | Native window management, low-memory footprint, secure IPC |
 | **User Interface** | [React 19](https://react.dev/) · TypeScript · Vite | Reactive state management, glassmorphism UI, accessible navigation |
 | **Local Vault** | [SQLCipher](https://www.zetetic.net/sqlcipher/) · [Argon2id](https://en.wikipedia.org/wiki/Argon2) | 256-bit AES database encryption, zero plaintext on disk |
-| **Focus Guardian** | Rust `sysinfo` · OS Process Watcher | Non-destructive, warning-only distraction detection |
+| **Focus Guardian** | Rust `sysinfo` · OS Process Watcher | Consent-gated distraction detection & verified strict mode |
 | **Browser Companion** | WebExtensions Manifest v3 | Chromium & Firefox distraction detection via native messaging |
 | **AI Intelligence** | Local Deterministic Rules / Ollama | Local task decomposition; zero external network required |
 
@@ -292,7 +292,7 @@ SHINPO is architected around the core principle that **your intentions, goals, a
 
 1. **Local-Only Encrypted Vault:** All personal application data is stored in a local SQLCipher-backed database encrypted with **256-bit AES**. Encryption keys are derived via **Argon2id** from your Master Passphrase.
 2. **Zero Plaintext on Disk:** Byte-level disk forensics verify that zero unencrypted task titles, goal descriptions, or reflection notes are ever written to disk.
-3. **Focus Guardian is Non-Destructive:** Focus Guardian is strictly **warning-only**. It never closes, terminates, or interferes with your running desktop software.
+3. **Consent-Gated Focus Guardian:** App observation is opt-in per session. Protected OS processes remain immune, and Strict intervention checks process identity before acting.
 4. **Explicit Browser Pairing:** The browser companion communicates only through local stdin/stdout native messaging with a short-lived, single-use pairing token.
 5. **AI Privacy:** EONPAI functions 100% offline using deterministic local heuristics. Connecting external LLM endpoints (such as Ollama or OpenAI-compatible APIs) is strictly opt-in.
 
@@ -328,13 +328,17 @@ npm --prefix frontend run tauri:build
 
 ## 📚 Documentation & Architecture
 
+- 📥 [Installation Overview](docs/INSTALL.md)
 - 🐧 [Linux Installation Guide](docs/INSTALL_LINUX.md)
+- 🪟 [Windows Installation Guide](docs/INSTALL_WINDOWS.md)
 - 🌐 [Browser Companion Setup](docs/Browser-Companion-Install.md)
 - ⚠️ [Known Limits & Beta Characteristics](docs/KNOWN_LIMITS.md)
+- 🔒 [Privacy Summary](docs/PRIVACY.md) · [Security Policy](SECURITY.md)
 - 🏗️ [Standalone Runtime Architecture](docs/architecture/STANDALONE_RUNTIME.md)
 - 💻 [Frontend Architecture](docs/architecture/FRONTEND_ARCHITECTURE.md)
-- 📖 [API Reference](docs/architecture/API_REFERENCE.md)
-- 📐 [Engineering Standards](docs/architecture/CODE_STANDARDS.md)
+- 🎨 [Design System](docs/architecture/DESIGN.md) · [Deployment Guide](docs/deployment/DEPLOYMENT.md)
+- 📖 [API Reference](docs/architecture/API_REFERENCE.md) · [Engineering Standards](docs/architecture/CODE_STANDARDS.md)
+- 🤝 [Contributing](CONTRIBUTING.md)
 
 ---
 
