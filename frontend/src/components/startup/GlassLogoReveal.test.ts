@@ -5,7 +5,6 @@
  * - One-shot playback configuration
  * - Authentic logo asset configuration & originalColors
  * - Sequence duration boundaries (3.5 - 4.5s)
- * - Session storage guard against repeated splash animations
  * - Reduced motion & WebGL failure fallback guarantees
  */
 
@@ -47,18 +46,5 @@ describe('GlassLogoReveal contracts & animation timeline', () => {
     assert.ok(dark.bevelWidth > 0, 'Bevel rim must have positive width')
     assert.ok(dark.corner >= 4.0 && dark.corner <= 6.0, 'Superellipse corner exponent must form an app squircle')
     assert.ok(dark.opticalDepth > 0, 'Optical depth must bend incoming logo rays')
-  })
-
-  it('verifies one-time-per-session startup guard key contract', () => {
-    const STORAGE_KEY = 'shinpo_splash_shown'
-    assert.equal(STORAGE_KEY, 'shinpo_splash_shown')
-
-    // Simulate session storage contract
-    const mockStorage = new Map<string, string>()
-    assert.equal(mockStorage.get(STORAGE_KEY), undefined)
-
-    mockStorage.set(STORAGE_KEY, 'true')
-    assert.equal(mockStorage.get(STORAGE_KEY), 'true')
-    assert.equal(mockStorage.get(STORAGE_KEY) === 'true', true)
   })
 })

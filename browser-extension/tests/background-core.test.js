@@ -209,6 +209,43 @@ test('keeps a successful pairing when the first policy sync fails authentication
   assert.equal(stored.pairingToken, browserToken)
 })
 
+test('heartbeat marks a saved pairing disconnected when the desktop presence lease expires', async () => {
+  const { api } = apiStub()
+  let heartbeat
+  api.runtime.sendNativeMessage = async (_host, request) => ({
+    protocolVersion: 1,
+    requestId: request.requestId,
+    ok: true,
+    payload: { desktopConnected: false },
+  })
+  const context = {
+    browser: api,
+    ShinpoCanonical: globalThis.ShinpoCanonical,
+    ShinpoPolicy: globalThis.ShinpoPolicy,
+    ShinpoNativeProtocol: globalThis.ShinpoNativeProtocol,
+    Date,
+    URL,
+    crypto: webcrypto,
+    console,
+    setInterval: (callback) => { heartbeat = callback; return 1 },
+    clearInterval,
+  }
+  context.globalThis = context
+  let source = await readFile(new URL('../src/background-core.js', import.meta.url), 'utf8')
+  source = source.replace('})(globalThis)', 'globalThis.__testHooks = { state };})(globalThis)')
+  vm.runInNewContext(source, context)
+  await new Promise(setImmediate)
+
+  const { state } = context.__testHooks
+  state.pairingToken = 'b'.repeat(64)
+  state.connection = { state: 'CONNECTED', paired: true, error: null }
+  await heartbeat()
+
+  assert.equal(state.connection.state, 'DISCONNECTED')
+  assert.equal(state.connection.paired, true)
+  assert.equal(state.connection.error, 'SHINPO Desktop is not running')
+})
+
 test('test_message_from_unknown_sender_rejected', async () => {
   const { api } = apiStub()
   api.runtime.id = 'ndknhgihhogcfkliohfjcllglpjdgjpj'

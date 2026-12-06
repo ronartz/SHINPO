@@ -8,6 +8,7 @@ import {
   MobileGoalsView,
   MobileSettingsView,
 } from './views'
+import { saveAuroraPreference } from '../../utils/brandPreference'
 
 interface MobileAppProps {
   onSwitchToDesktop?: () => void
@@ -41,11 +42,7 @@ export const MobileApp: React.FC<MobileAppProps> = ({ onSwitchToDesktop }) => {
     const next = brand === 'aurora' ? 'classic' : 'aurora'
     setBrand(next)
     document.documentElement.setAttribute('data-brand', next)
-    try {
-      localStorage.setItem('shinpo_v2_preview', next === 'aurora' ? 'true' : 'false')
-    } catch {
-      // ignore
-    }
+    saveAuroraPreference(next === 'aurora')
   }
 
   const getHeaderTitle = (tab: MobileTab): string => {

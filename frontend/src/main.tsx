@@ -11,20 +11,19 @@ import { PlatformRoot } from './platform'
 import { ErrorBoundary } from './components/common/ErrorBoundary'
 import { initInteractiveButtonEngine } from './utils/interactiveButtonListener'
 import { disableAccidentalZoom } from './utils/disableAccidentalZoom'
+import { readAuroraPreference } from './utils/brandPreference'
 
 initInteractiveButtonEngine()
 disableAccidentalZoom()
 
 const params = new URLSearchParams(window.location.search)
-let savedBrand: string | null = null
 let savedTheme: string | null = null
 try {
-  savedBrand = localStorage.getItem('shinpo_v2_preview')
   savedTheme = localStorage.getItem('shinpo_theme')
 } catch {
   // Theme selection still works from URL parameters when storage is unavailable.
 }
-const isAurora = params.get('v2') === 'true' || (params.get('v2') !== 'false' && (savedBrand === null || savedBrand === 'true'))
+const isAurora = readAuroraPreference()
 const isLight = params.get('theme') === 'light' || (params.get('theme') !== 'dark' && savedTheme === 'light')
 document.documentElement.setAttribute('data-brand', isAurora ? 'aurora' : 'classic')
 document.documentElement.setAttribute('data-theme', isLight ? 'light' : 'dark')

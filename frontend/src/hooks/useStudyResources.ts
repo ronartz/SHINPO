@@ -182,10 +182,6 @@ export function useStudyResources({
         ...current,
         ...nextStatus,
         mode,
-        browserCompanion: nextStatus.browserCompanion.state === 'DISCONNECTED' &&
-          current.browserCompanion.state === 'CONNECTED'
-          ? current.browserCompanion
-          : nextStatus.browserCompanion,
         nativeShield: nextStatus.nativeShield.state === 'UNAVAILABLE'
           ? current.nativeShield
           : nextStatus.nativeShield,

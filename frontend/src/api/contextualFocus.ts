@@ -189,6 +189,25 @@ export function normalizeContextualFocusStatus(
   }
 }
 
+export function normalizeLocalBrowserCompanionStatus(value: {
+  paired: boolean
+  connected?: boolean
+  state: string
+  detail?: string
+}): BrowserCompanionStatus {
+  const state: CompanionConnectionState = value.state === 'CONNECTED' || value.connected === true
+    ? 'CONNECTED'
+    : value.state === 'UNSUPPORTED'
+      ? 'UNSUPPORTED'
+      : 'DISCONNECTED'
+  return {
+    state,
+    adapterCoverage: state === 'CONNECTED' ? 'FULL' : value.paired ? 'LIMITED' : 'NONE',
+    adapterName: 'Native messaging',
+    detail: value.detail ?? null,
+  }
+}
+
 export function isStudyResource(value: unknown): value is StudyResource {
   if (!isRecord(value)) return false
   return (
@@ -411,10 +430,10 @@ export async function updateStudyFocusMode(
 ): Promise<ContextualFocusStatus> {
   if (shouldUseLocalFocusServices()) {
     await invokeTauriCommand<void>('local_set_browser_focus_mode', { sessionId, mode })
-    const [status, resources] = await Promise.all([invokeTauriCommand<{ paired: boolean; state: string; detail: string }>('browser_companion_local_status'), getStudyResources({ sessionId })])
+    const [status, resources] = await Promise.all([invokeTauriCommand<{ paired: boolean; connected?: boolean; state: string; detail: string }>('browser_companion_local_status'), getStudyResources({ sessionId })])
     return normalizeContextualFocusStatus({
       sessionId, sessionStatus: 'ACTIVE', mode, policyRevision: null,
-      browserCompanion: { state: 'DISCONNECTED', adapterCoverage: status.paired ? 'LIMITED' : 'NONE', adapterName: 'Native messaging', detail: status.detail },
+      browserCompanion: normalizeLocalBrowserCompanionStatus(status),
       nativeShield: { state: 'UNAVAILABLE', detail: 'Local Focus Protection is not connected to the browser host.' },
       restrictions: resources,
     }, sessionId)
@@ -431,12 +450,12 @@ export async function getContextualFocusStatus(
 ): Promise<ContextualFocusStatus> {
   if (shouldUseLocalFocusServices()) {
     const [local, policy] = await Promise.all([
-      invokeTauriCommand<{ paired: boolean; state: string; detail: string }>('browser_companion_local_status'),
+      invokeTauriCommand<{ paired: boolean; connected?: boolean; state: string; detail: string }>('browser_companion_local_status'),
       invokeTauriCommand<{ mode?: StudyFocusMode; policyVersion?: number; status?: string }>('local_sync_browser_policy'),
     ])
     return normalizeContextualFocusStatus({
       sessionId, sessionStatus: policy.status ?? null, mode: policy.mode ?? null, policyRevision: policy.policyVersion ?? null,
-      browserCompanion: { state: 'DISCONNECTED', adapterCoverage: local.paired ? 'LIMITED' : 'NONE', adapterName: 'Native messaging', detail: local.detail },
+      browserCompanion: normalizeLocalBrowserCompanionStatus(local),
       nativeShield: { state: 'UNAVAILABLE', detail: 'Native process protection is not connected to local browser policy.' },
       restrictions: await getStudyResources({ sessionId }),
     }, sessionId)

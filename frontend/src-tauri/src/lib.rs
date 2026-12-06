@@ -223,28 +223,43 @@ fn browser_companion_local_status(
     state: tauri::State<'_, native_vault::VaultManager>,
 ) -> BrowserCompanionLocalStatus {
     let paths = shinpo_browser_host::config::HostPaths::default();
-    let host_paired = shinpo_browser_host::config::HostConfig::load(&paths)
-        .ok()
+    let host_config = shinpo_browser_host::config::HostConfig::load(&paths).ok();
+    let host_paired = host_config
+        .as_ref()
         .is_some_and(|config| config.browser_token_hash.is_some());
-    let vault_paired = state.is_unlocked().unwrap_or(false)
+    let vault_unlocked = state.is_unlocked().unwrap_or(false);
+    let vault_paired = vault_unlocked
         && native_vault::get_browser_companion_is_paired(state.inner()).unwrap_or(false);
 
-    if host_paired && state.is_unlocked().unwrap_or(false) && !vault_paired {
-        let _ = native_vault::set_browser_companion_is_paired(state.inner(), true);
+    if vault_unlocked && host_config.is_some() && vault_paired != host_paired {
+        let _ = native_vault::set_browser_companion_is_paired(state.inner(), host_paired);
     }
-    let paired = host_paired || vault_paired;
+    // The host token is the source of truth: the extension can revoke it while
+    // SHINPO is open, so the encrypted vault's cached flag must not keep pairing
+    // or connection indicators stale.
+    let paired = host_paired;
+    let desktop_present = shinpo_browser_host::desktop_is_present(&paths);
+    let browser_present = paired && shinpo_browser_host::browser_is_present(&paths);
+    let connected = paired && desktop_present && browser_present;
     let report = shinpo_browser_host::registration::check_registration(None);
     BrowserCompanionLocalStatus {
         paired,
-        // The native messaging host is launched on demand by the browser. The
-        // desktop has no live heartbeat source, so saved credentials must not
-        // be presented as a connected or actively enforcing extension.
-        connected: false,
-        state: if paired { "PAIRING_SAVED" } else { "UNPAIRED" },
-        detail: if paired {
-            "Pairing credentials are saved locally. Live browser connection and policy enforcement are not verified by the desktop status."
+        connected,
+        state: if !paired {
+            "UNPAIRED"
+        } else if connected {
+            "CONNECTED"
         } else {
+            "DISCONNECTED"
+        },
+        detail: if connected {
+            "SHINPO and the paired browser extension have both checked in recently."
+        } else if !paired {
             "Pair the installed extension using a short-lived code from SHINPO."
+        } else if !desktop_present {
+            "The paired browser has not received a recent SHINPO desktop heartbeat."
+        } else {
+            "Pairing is saved, but the browser extension has not checked in recently."
         },
         host_registered: report.total_registered > 0,
         host_binary_exists: report.host_binary_exists,
@@ -508,6 +523,17 @@ pub fn run() {
 
             let vault_dir = app.path().app_data_dir()?.join("vaults");
             app.manage(native_vault::VaultManager::new(vault_dir));
+            let companion_presence_paths = shinpo_browser_host::config::HostPaths::default();
+            thread::Builder::new()
+                .name("shinpo-companion-presence".into())
+                .spawn(move || loop {
+                    if let Err(error) =
+                        shinpo_browser_host::record_desktop_presence(&companion_presence_paths)
+                    {
+                        log::debug!("Browser Companion desktop heartbeat unavailable: {error}");
+                    }
+                    thread::sleep(Duration::from_secs(2));
+                })?;
             #[cfg(target_os = "linux")]
             start_linux_lock_monitor(app.handle().clone())?;
             let focus_worker = app.handle().clone();

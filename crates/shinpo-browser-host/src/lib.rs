@@ -20,6 +20,53 @@ use thiserror::Error;
 
 pub const PROTOCOL_VERSION: u8 = 1;
 pub const MAX_NATIVE_MESSAGE_BYTES: usize = 1_048_576;
+const DESKTOP_PRESENCE_MAX_AGE_MS: u64 = 8_000;
+// Chromium can suspend its extension worker between supported 30-second alarm
+// ticks, so allow two ticks plus scheduling jitter before expiring it.
+const BROWSER_PRESENCE_MAX_AGE_MS: u64 = 65_000;
+
+fn desktop_presence_path(paths: &HostPaths) -> std::path::PathBuf {
+    paths.state_dir.join("desktop-presence.json")
+}
+
+fn browser_presence_path(paths: &HostPaths) -> std::path::PathBuf {
+    paths.state_dir.join("browser-presence.json")
+}
+
+fn write_presence(path: &Path, timestamp: u64) -> Result<(), HostError> {
+    config::atomic_write_json(path, &timestamp)
+}
+
+fn presence_is_fresh(path: &Path, now: u64, max_age_ms: u64) -> bool {
+    fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<u64>(&bytes).ok())
+        .is_some_and(|timestamp| timestamp <= now && now - timestamp <= max_age_ms)
+}
+
+/// Refreshes the desktop presence lease read by the native messaging host.
+pub fn record_desktop_presence(paths: &HostPaths) -> Result<(), HostError> {
+    paths.secure_directories()?;
+    write_presence(&desktop_presence_path(paths), now_ms())
+}
+
+/// Reports whether the desktop has refreshed its local presence lease recently.
+pub fn desktop_is_present(paths: &HostPaths) -> bool {
+    presence_is_fresh(
+        &desktop_presence_path(paths),
+        now_ms(),
+        DESKTOP_PRESENCE_MAX_AGE_MS,
+    )
+}
+
+/// Reports whether the extension has contacted its native host recently.
+pub fn browser_is_present(paths: &HostPaths) -> bool {
+    presence_is_fresh(
+        &browser_presence_path(paths),
+        now_ms(),
+        BROWSER_PRESENCE_MAX_AGE_MS,
+    )
+}
 
 #[derive(Debug, Error)]
 pub enum HostError {
@@ -200,10 +247,18 @@ impl NativeHostService {
                 "pairingRequired": true,
                 "protocolVersion": PROTOCOL_VERSION,
             })),
-            "ping" | "PING" => Ok(json!({
-                "type": "PONG",
-                "timestamp": chrono::Utc::now().to_rfc3339()
-            })),
+            "ping" | "PING" => {
+                let paired = self.config.browser_token_hash.is_some();
+                if paired {
+                    self.authenticate(request.auth.as_deref())?;
+                    write_presence(&browser_presence_path(&self.paths), now_ms())?;
+                }
+                Ok(json!({
+                    "type": "PONG",
+                    "timestamp": chrono::Utc::now().to_rfc3339(),
+                    "desktopConnected": desktop_is_present(&self.paths),
+                }))
+            }
             "pair" => {
                 let pairing_code = request.auth.as_deref().ok_or(HostError::Authentication)?;
                 let browser_token = self.config.consume_pairing(pairing_code, now_ms())?;
@@ -216,6 +271,7 @@ impl NativeHostService {
             }
             "get_policy" => {
                 self.authenticate(request.auth.as_deref())?;
+                write_presence(&browser_presence_path(&self.paths), now_ms())?;
                 self.get_policy()
             }
             "request_exception" => {
@@ -284,6 +340,7 @@ impl NativeHostService {
                 "state": connection_state,
                 "source": connection_source,
                 "lastError": last_error,
+                "desktopConnected": desktop_is_present(&self.paths),
             },
             "reviewUrl": self.config.review_url,
         }))
@@ -528,5 +585,38 @@ mod integration_tests {
         let payload_upper = ping_upper_res.payload.unwrap();
         assert_eq!(payload_upper["type"], "PONG");
         assert!(payload_upper["timestamp"].as_str().is_some());
+    }
+
+    #[test]
+    fn authenticated_ping_reports_desktop_presence_and_refreshes_browser_presence() {
+        let dir = tempdir().unwrap();
+        let paths = HostPaths {
+            config: dir.path().join("config.json"),
+            policy: dir.path().join("policy.json"),
+            state_dir: dir.path().to_path_buf(),
+        };
+        let setup = initialize_installation(&paths).unwrap();
+        record_desktop_presence(&paths).unwrap();
+        let mut host = NativeHostService::load(paths.clone()).unwrap();
+        let paired = host.handle(request("pair", setup.pairing_code));
+        assert!(paired.ok);
+        let token = paired.payload.unwrap()["sessionToken"]
+            .as_str()
+            .unwrap()
+            .to_string();
+
+        let response = NativeHostService::load(paths.clone())
+            .unwrap()
+            .handle(request("PING", Some(token.clone())));
+        assert!(response.ok);
+        assert_eq!(response.payload.unwrap()["desktopConnected"], true);
+        assert!(browser_is_present(&paths));
+
+        fs::remove_file(desktop_presence_path(&paths)).unwrap();
+        let response = NativeHostService::load(paths.clone())
+            .unwrap()
+            .handle(request("PING", Some(token)));
+        assert!(response.ok);
+        assert_eq!(response.payload.unwrap()["desktopConnected"], false);
     }
 }

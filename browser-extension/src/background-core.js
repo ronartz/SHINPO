@@ -431,10 +431,14 @@
       const previousSessionId = state.policy.sessionId
       state.policy = incoming
       state.connection = {
-        state: payload.connection?.state || 'CONNECTED',
+        state: payload.connection?.desktopConnected === false
+          ? 'DISCONNECTED'
+          : payload.connection?.state || 'CONNECTED',
         paired: true,
         lastSyncAt: new Date().toISOString(),
-        error: null,
+        error: payload.connection?.desktopConnected === false
+          ? 'SHINPO Desktop is not running'
+          : null,
         source: payload.connection?.source || null,
       }
       lastHeartbeat = Date.now()
@@ -650,13 +654,17 @@
     heartbeatTimer = setIntervalFn(async () => {
       if (!state.pairingToken) return
       try {
-        await nativeRequest('PING')
+        const heartbeat = await nativeRequest('PING')
         lastHeartbeat = Date.now()
         heartbeatFailures = 0
-        if (state.connection.state !== 'CONNECTED') {
-          state.connection.state = 'CONNECTED'
+        if (heartbeat.desktopConnected !== true) {
+          state.connection.state = 'DISCONNECTED'
           state.connection.paired = true
-          state.connection.error = null
+          state.connection.error = 'SHINPO Desktop is not running'
+          await updateAction()
+          return
+        }
+        if (state.connection.state === 'DISCONNECTED' || state.connection.state === 'UNPAIRED') {
           await synchronizePolicy().catch(() => undefined)
         }
       } catch (err) {

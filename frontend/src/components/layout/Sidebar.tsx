@@ -73,12 +73,16 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(({
             setLocalCompanionStatus({ paired: res.paired, connected: res.connected, state: res.state })
           }
         } catch {
-          // ignore
+          if (active) {
+            setLocalCompanionStatus((previous) => previous
+              ? { ...previous, connected: false, state: previous.paired ? 'DISCONNECTED' : 'UNPAIRED' }
+              : null)
+          }
         }
       }
     }
     void checkCompanion()
-    const interval = setInterval(checkCompanion, 8000)
+    const interval = setInterval(checkCompanion, 2500)
     return () => {
       active = false
       clearInterval(interval)

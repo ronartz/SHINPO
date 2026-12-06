@@ -16,13 +16,7 @@ export const CinematicStartup: React.FC<CinematicStartupProps> = ({
   const [isExiting, setIsExiting] = useState(false)
   const [showRecovery, setShowRecovery] = useState(false)
   const [, setIsGlassSettled] = useState(false)
-  const [hasCompleted, setHasCompleted] = useState(() => {
-    try {
-      return typeof window !== 'undefined' && sessionStorage.getItem('shinpo_splash_shown') === 'true'
-    } catch {
-      return false
-    }
-  })
+  const [hasCompleted, setHasCompleted] = useState(false)
 
   const onCompleteRef = useRef(onComplete)
   useEffect(() => {
@@ -39,18 +33,13 @@ export const CinematicStartup: React.FC<CinematicStartupProps> = ({
   const finishStartup = useCallback(() => {
     setIsExiting(true)
     const exitTimer = setTimeout(() => {
-      try {
-        sessionStorage.setItem('shinpo_splash_shown', 'true')
-      } catch {
-        // Storage restricted in sandbox/test environments
-      }
       setHasCompleted(true)
       onCompleteRef.current()
     }, 360)
     return () => clearTimeout(exitTimer)
   }, [])
 
-  // Fast-path if already completed in this session
+  // Fast-path after this mounted startup instance has completed.
   useEffect(() => {
     if (hasCompleted) {
       onCompleteRef.current()

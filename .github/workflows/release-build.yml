@@ -91,6 +91,10 @@ jobs:
       - name: Build Linux installers and updater bundles
         run: |
           if [ -z "${TAURI_SIGNING_PRIVATE_KEY:-}" ]; then
+            if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+              echo "A tagged release requires TAURI_SIGNING_PRIVATE_KEY; refusing to publish installers without updater support." >&2
+              exit 1
+            fi
             echo "TAURI_SIGNING_PRIVATE_KEY secret is not configured; building without updater signatures..."
             node -e '
               import fs from "node:fs";
@@ -101,9 +105,19 @@ jobs:
             '
           fi
           npm run tauri:build -- --bundles deb,appimage,rpm
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            bundle_dir=src-tauri/target/release/bundle/appimage
+            linux_update_bundle=$(find "$bundle_dir" -maxdepth 1 -type f -name '*.AppImage.tar.gz' -print -quit)
+            linux_update_signature=$(find "$bundle_dir" -maxdepth 1 -type f -name '*.AppImage.tar.gz.sig' -print -quit)
+            if [ -z "$linux_update_bundle" ] || [ -z "$linux_update_signature" ]; then
+              echo "Tagged release is missing the signed Linux AppImage updater bundle." >&2
+              exit 1
+            fi
+          fi
         working-directory: frontend
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets['TAURI_SIGNING_PRIVATE_KEY'] }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets['TAURI_SIGNING_PRIVATE_KEY_PASSWORD'] }}
       - name: Package portable Linux tarball
         run: |
           set -euo pipefail
@@ -268,8 +282,12 @@ jobs:
         working-directory: frontend
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets['TAURI_SIGNING_PRIVATE_KEY'] }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets['TAURI_SIGNING_PRIVATE_KEY_PASSWORD'] }}
         run: |
           if (-not $env:TAURI_SIGNING_PRIVATE_KEY) {
+            if ($env:GITHUB_REF_TYPE -eq 'tag') {
+              throw 'A tagged release requires TAURI_SIGNING_PRIVATE_KEY; refusing to publish an installer without updater support.'
+            }
             Write-Output "TAURI_SIGNING_PRIVATE_KEY secret is not configured; building without updater signatures..."
             $p = "src-tauri/tauri.conf.json"
             $conf = Get-Content $p -Raw | ConvertFrom-Json
@@ -306,6 +324,11 @@ jobs:
           $installers = @(Get-ChildItem frontend/src-tauri/target/release/bundle/nsis -Include *.exe,*.zip,*.sig -File -Recurse -ErrorAction SilentlyContinue)
           if ($installers.Count -eq 0) { throw 'No Windows NSIS installer or updater bundle was produced' }
           foreach ($installer in $installers) { Copy-Item $installer.FullName $output }
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            if (-not (Get-ChildItem $output -Filter '*.nsis.zip' -File) -or -not (Get-ChildItem $output -Filter '*.nsis.zip.sig' -File)) {
+              throw 'Tagged release is missing the signed Windows NSIS updater bundle.'
+            }
+          }
           $version = (Get-Content frontend/src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
           $setupExe = Get-ChildItem $output -Filter "*setup.exe" | Where-Object { $_.Name -ne "SHINPO_${version}_windows_x64_setup.exe" } | Select-Object -First 1
           if ($setupExe) {
@@ -361,7 +384,7 @@ jobs:
           (cd release-dist && find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
           echo "=== CONSOLIDATED SHA256SUMS ==="
           cat release-dist/SHA256SUMS
-      - name: Generate static updater manifest (updates/beta/latest.json)
+      - name: Generate signed updater manifest
         run: |
           node --input-type=module -e '
             import fs from "node:fs";
@@ -377,6 +400,10 @@ jobs:
             const linuxSigFile = distFiles.find(f => f.endsWith(".AppImage.tar.gz.sig"));
             const winZip = distFiles.find(f => f.endsWith(".nsis.zip"));
             const winSigFile = distFiles.find(f => f.endsWith(".nsis.zip.sig"));
+
+            if (!linuxTar || !linuxSigFile || !winZip || !winSigFile) {
+              throw new Error("A tagged release must include signed Linux AppImage and Windows NSIS updater bundles.");
+            }
 
             let linuxSig = "";
             if (linuxSigFile) {
@@ -409,14 +436,11 @@ jobs:
               };
             }
 
-            if (Object.keys(manifest.platforms).length > 0) {
-              fs.mkdirSync("release-dist/updates/beta", { recursive: true });
-              fs.writeFileSync("release-dist/updates/beta/latest.json", JSON.stringify(manifest, null, 2));
-              fs.writeFileSync("release-dist/latest.json", JSON.stringify(manifest, null, 2));
-              console.log("Generated updater manifest with signatures:", manifest);
-            } else {
-              console.log("No updater signatures present. Skipping updater manifest; beta uses manual downloads.");
+            if (!manifest.platforms["linux-x86_64"] || !manifest.platforms["windows-x86_64"]) {
+              throw new Error("Updater signatures are empty; refusing to publish a release without working platform updates.");
             }
+            fs.writeFileSync("release-dist/latest.json", JSON.stringify(manifest, null, 2));
+            console.log("Generated updater manifest with signed Linux and Windows bundles:", manifest);
           '
         env:
           GITHUB_REF_NAME: ${{ github.ref_name }}
@@ -424,11 +448,9 @@ jobs:
       - name: Determine Prerelease Status
         id: prerelease_check
         run: |
-          if [[ "${{ github.ref_name }}" =~ (alpha|beta|rc|preview) ]]; then
-            echo "is_prerelease=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
-          fi
+          # SHINPO beta releases are published as regular releases so desktop
+          # clients can discover them through the configured /releases/latest endpoint.
+          echo "is_prerelease=false" >> "$GITHUB_OUTPUT"
       - name: Determine Release Notes Body
         id: release_notes
         run: |
@@ -446,7 +468,7 @@ jobs:
           tag_name: ${{ github.ref_name }}
           draft: false
           prerelease: ${{ steps.prerelease_check.outputs.is_prerelease }}
-          make_latest: ${{ steps.prerelease_check.outputs.is_prerelease == 'true' && 'false' || 'true' }}
+          make_latest: true
           body_path: ${{ steps.release_notes.outputs.notes_file }}
           generate_release_notes: true
           files: |

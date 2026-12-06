@@ -4,6 +4,7 @@ import { ErrorBoundary } from '../../components/common/ErrorBoundary'
 import { DesktopLoginView } from './components'
 import { ClassicMeshDrift } from '../../components/background/ClassicMeshDrift'
 import { ShinpoParticles } from '../../components/background/ShinpoParticles'
+import { readAuroraPreference, saveAuroraPreference } from '../../utils/brandPreference'
 
 
 import {
@@ -219,13 +220,7 @@ export function DesktopApp() {
   trackRender('App')
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null)
   const [authRestored, setAuthRestored] = useState(false)
-  const [isStartupFinished, setIsStartupFinished] = useState(() => {
-    try {
-      return typeof window !== 'undefined' && sessionStorage.getItem('shinpo_splash_shown') === 'true'
-    } catch {
-      return false
-    }
-  })
+  const [isStartupFinished, setIsStartupFinished] = useState(false)
   const [authMode, setAuthMode] = useState<'LOGIN' | 'REGISTER' | 'RECOVER'>(() =>
     isTauriEnvironment() && !isLocalVaultSession() ? 'REGISTER' : 'LOGIN',
   )
@@ -302,20 +297,7 @@ export function DesktopApp() {
     }
     return true
   })
-  const [isV2Preview, setIsV2Preview] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const urlV2 = new URLSearchParams(window.location.search).get('v2')
-      if (urlV2 === 'true') return true
-      if (urlV2 === 'false') return false
-      try {
-        const stored = localStorage.getItem('shinpo_v2_preview')
-        if (stored !== null) return stored === 'true'
-      } catch {
-        // ignore localStorage errors
-      }
-    }
-    return true
-  })
+  const [isV2Preview, setIsV2Preview] = useState(readAuroraPreference)
   const [sidebarExpanded, setSidebarExpanded] = useState(() => {
     if (typeof window !== 'undefined') {
       try {
@@ -714,7 +696,7 @@ export function DesktopApp() {
     document.documentElement.setAttribute('data-brand', isV2Preview ? 'aurora' : 'classic')
     try {
       localStorage.setItem('shinpo_theme', isDarkMode ? 'dark' : 'light')
-      localStorage.setItem('shinpo_v2_preview', String(isV2Preview))
+      saveAuroraPreference(isV2Preview)
     } catch {
       // ignore
     }
@@ -1583,11 +1565,7 @@ export function DesktopApp() {
     setIsV2Preview((prev) => {
       const next = !prev
       document.documentElement.setAttribute('data-brand', next ? 'aurora' : 'classic')
-      try {
-        localStorage.setItem('shinpo_v2_preview', String(next))
-      } catch {
-        // ignore localStorage errors
-      }
+      saveAuroraPreference(next)
       return next
     })
   }, [])

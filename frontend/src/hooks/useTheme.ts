@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react'
+import { readAuroraPreference, saveAuroraPreference } from '../utils/brandPreference'
 
 export function useTheme() {
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -13,20 +14,7 @@ export function useTheme() {
     return true
   })
 
-  const [isV2Preview, setIsV2Preview] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      const urlV2 = new URLSearchParams(window.location.search).get('v2')
-      if (urlV2 === 'true') return true
-      if (urlV2 === 'false') return false
-      try {
-        const stored = localStorage.getItem('shinpo_v2_preview')
-        if (stored !== null) return stored === 'true'
-      } catch {
-        // ignore localStorage errors
-      }
-    }
-    return false
-  })
+  const [isV2Preview, setIsV2Preview] = useState<boolean>(readAuroraPreference)
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -42,11 +30,7 @@ export function useTheme() {
   const handleToggleV2Preview = useCallback(() => {
     setIsV2Preview((prev) => {
       const next = !prev
-      try {
-        localStorage.setItem('shinpo_v2_preview', String(next))
-      } catch {
-        // ignore localStorage errors
-      }
+      saveAuroraPreference(next)
       return next
     })
   }, [])

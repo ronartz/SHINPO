@@ -69,6 +69,10 @@ This produces:
 
 > **Security Rule:** If signature verification fails, the update is immediately rejected and the downloaded temporary payload is deleted. Distributed binaries must never enable an unsigned or unverified updater endpoint.
 
+### Current SHINPO release requirements
+
+The desktop client checks the `latest.json` asset attached to the latest regular GitHub release. Beta releases are regular releases so Windows and Linux clients can discover the newest beta. Tagged release builds require both `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; CI fails the release if either signed updater bundle or its signature is missing. Windows NSIS and Linux AppImage support in-app updates. RPM and DEB installations can detect a release and open the download page, but must be upgraded through their package installer.
+
 ---
 
 ## 3. Private-Beta Distribution Models: Trade-Off Analysis

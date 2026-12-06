@@ -55,7 +55,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   initialSection = 'appearance',
   isDarkMode,
   onToggleTheme,
-  isV2Preview = true,
+  isV2Preview = false,
   onToggleV2Preview,
   currentUser,
   onUserUpdated,
@@ -128,6 +128,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     hostSummary?: string
     registeredBrowsers?: string[]
   } | null>(null)
+  const companionStatusLoadedRef = useRef(false)
   const [companionLoading, setCompanionLoading] = useState(false)
   const [pairingCode, setPairingCode] = useState<string | null>(null)
   const [copiedCode, setCopiedCode] = useState(false)
@@ -173,7 +174,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   // Fetch Companion Status
   const fetchCompanionInfo = useCallback(async () => {
-    setCompanionLoading(true)
+    if (!companionStatusLoadedRef.current) setCompanionLoading(true)
     try {
       if (isTauriEnvironment() || isLocalVaultSession()) {
         const data = await invokeTauriCommand<{
@@ -204,6 +205,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           hostSummary: data.hostSummary ?? data.host_summary,
           registeredBrowsers: data.registeredBrowsers ?? data.registered_browsers,
         })
+        companionStatusLoadedRef.current = true
         return
       }
       setCompanionStatus({
@@ -212,12 +214,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         adapterName: 'Native messaging',
         detail: 'Browser Companion pairs directly with local desktop application.',
       })
+      companionStatusLoadedRef.current = true
     } catch {
       setCompanionStatus({
         state: 'UNREACHABLE',
         coverage: 'NONE',
         detail: 'Could not contact backend contextual focus service.',
       })
+      companionStatusLoadedRef.current = true
     } finally {
       setCompanionLoading(false)
     }
@@ -344,14 +348,20 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     let cancelled = false
     const task = window.setTimeout(() => {
       if (cancelled) return
-      if (activeSection === 'companion' && !companionStatus) void fetchCompanionInfo()
       if (activeSection === 'eonpai' && !aiStatus) void fetchAiInfo()
     }, 0)
     return () => {
       cancelled = true
       window.clearTimeout(task)
     }
-  }, [isOpen, activeSection, companionStatus, aiStatus, fetchCompanionInfo, fetchAiInfo])
+  }, [isOpen, activeSection, aiStatus, fetchAiInfo])
+
+  useEffect(() => {
+    if (!isOpen || activeSection !== 'companion') return
+    void fetchCompanionInfo()
+    const interval = window.setInterval(() => void fetchCompanionInfo(), 2500)
+    return () => window.clearInterval(interval)
+  }, [isOpen, activeSection, fetchCompanionInfo])
 
   // Handle Time Format Change
   const handleTimeFormatChange = (format: '12h' | '24h') => {
@@ -1417,7 +1427,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     </div>
                     <div className={`companion-header-pill ${companionConnected ? 'connected' : companionLoading ? 'checking' : companionStatus?.state === 'UNREACHABLE' ? 'danger' : 'standby'}`}>
                       <span className="companion-status-dot" />
-                      <span>{companionLoading ? 'Checking...' : companionConnected ? 'Connected' : companionStatus?.state === 'UNREACHABLE' ? 'Host Unreachable' : companionPairingSaved ? 'Pairing saved' : 'Not Paired'}</span>
+                      <span>{companionLoading ? 'Checking...' : companionConnected ? 'Connected' : companionStatus?.state === 'UNREACHABLE' ? 'Host Unreachable' : companionStatus?.state === 'DISCONNECTED' ? 'Disconnected' : companionPairingSaved ? 'Pairing saved' : 'Not Paired'}</span>
                     </div>
                   </div>
 
@@ -1426,7 +1436,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     <div className="companion-status-row">
                       <div className="companion-status-info">
                         <span className="companion-status-title">
-                          Status: {companionLoading ? 'Checking connection...' : companionConnected ? 'Active connection established' : companionStatus?.state === 'UNREACHABLE' ? 'Native host unavailable' : companionPairingSaved ? 'Pairing saved · live connection unverified' : 'Standby · Ready to pair'}
+                          Status: {companionLoading ? 'Checking connection...' : companionConnected ? 'Active connection established' : companionStatus?.state === 'UNREACHABLE' ? 'Native host unavailable' : companionStatus?.state === 'DISCONNECTED' ? 'Paired browser is offline' : companionPairingSaved ? 'Pairing saved · live connection unverified' : 'Standby · Ready to pair'}
                         </span>
                         <p className="companion-status-detail">
                           {companionStatus?.detail || (companionConnected ? 'The browser has an active native connection.' : companionPairingSaved ? 'Pairing credentials are saved. Live connection and policy enforcement are not verified.' : 'Extension is not yet paired. Generate a 10-minute code below to link your browser.')}

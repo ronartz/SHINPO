@@ -15,6 +15,7 @@ export function isBrowserCompanionPairingSaved(status: BrowserCompanionConnectio
 
 export function browserCompanionStatusLabel(status: BrowserCompanionConnectionState | null | undefined): string {
   if (isBrowserCompanionConnected(status)) return 'Connected'
+  if (status?.state === 'DISCONNECTED') return 'Disconnected'
   if (isBrowserCompanionPairingSaved(status)) return 'Pairing saved · connection unverified'
   return 'Not paired'
 }

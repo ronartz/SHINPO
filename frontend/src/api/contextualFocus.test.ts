@@ -9,6 +9,7 @@ import {
   getStudyResources,
   normalizeStudyResourceList,
   normalizeContextualFocusStatus,
+  normalizeLocalBrowserCompanionStatus,
   updateStudyFocusMode,
   validateStudyResourceDraft,
 } from './contextualFocus.ts'
@@ -165,6 +166,31 @@ test('coverage normalization never upgrades absent status to connected', () => {
   assert.equal(limited.browserCompanion.adapterCoverage, 'LIMITED')
   assert.equal(limited.mode, 'PROTECTED')
   assert.equal(limited.restrictions.length, 1)
+})
+
+test('local Browser Companion status preserves live connected and disconnected transitions', () => {
+  assert.deepEqual(normalizeLocalBrowserCompanionStatus({
+    paired: true,
+    connected: true,
+    state: 'CONNECTED',
+    detail: 'Both sides checked in.',
+  }), {
+    state: 'CONNECTED',
+    adapterCoverage: 'FULL',
+    adapterName: 'Native messaging',
+    detail: 'Both sides checked in.',
+  })
+  assert.deepEqual(normalizeLocalBrowserCompanionStatus({
+    paired: true,
+    connected: false,
+    state: 'DISCONNECTED',
+    detail: 'Browser heartbeat expired.',
+  }), {
+    state: 'DISCONNECTED',
+    adapterCoverage: 'LIMITED',
+    adapterName: 'Native messaging',
+    detail: 'Browser heartbeat expired.',
+  })
 })
 
 test('open-resource helper permits http(s) only and excludes process rules', () => {

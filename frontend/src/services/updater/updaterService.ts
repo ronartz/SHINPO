@@ -185,7 +185,7 @@ export class UpdaterService {
         return null
       }
 
-      // Check endpoints according to selected channel
+      // The configured latest-release endpoint is the shared beta update feed.
       const update = await check({
         timeout: 10000,
       })
