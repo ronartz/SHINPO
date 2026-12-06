@@ -28,11 +28,16 @@ TARGET_DIRS=(
   "frontend/src-tauri/src"
   "crates"
   "browser-extension/src"
+  ".github/workflows"
 )
 
-echo "Scanning active source and crates for forbidden legacy backend terms..."
+TARGET_FILES=(
+  ".github/dependabot.yml"
+)
 
-MATCHES=$(grep -rnI -i -E "$FORBIDDEN_REGEX" "${TARGET_DIRS[@]}" --exclude-dir=target --exclude-dir=node_modules || true)
+echo "Scanning active source, config, and workflows for forbidden legacy backend terms..."
+
+MATCHES=$(grep -rnI -i -E "$FORBIDDEN_REGEX" "${TARGET_DIRS[@]}" "${TARGET_FILES[@]}" --exclude-dir=target --exclude-dir=node_modules || true)
 
 # Filter out documented exceptions:
 # Exception 1: OS system daemon immunity list in shinpo-shield
