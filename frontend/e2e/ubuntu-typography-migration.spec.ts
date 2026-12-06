@@ -8,7 +8,7 @@ const injectMocks = async (page: any) => {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ id: 1, username: 'eonx_dev', email: 'eonx@local.shinpo' }),
+        body: JSON.stringify({ id: 1, username: 'demo_user', email: 'demo@local.shinpo' }),
       })
     }
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true }) })
@@ -16,16 +16,16 @@ const injectMocks = async (page: any) => {
 
   await page.addInitScript(() => {
     localStorage.setItem('shinpo_access_token', 'mock-valid-token')
-    localStorage.setItem('shinpo_local_vault_account', 'eonx_dev')
+    localStorage.setItem('shinpo_local_vault_account', 'demo_user')
     localStorage.setItem('shinpo_vault_unlocked', 'true')
     localStorage.setItem(
       'shinpo_auth_user',
-      JSON.stringify({ id: 1, username: 'eonx_dev', email: 'eonx@local.shinpo' }),
+      JSON.stringify({ id: 1, username: 'demo_user', email: 'demo@local.shinpo' }),
     )
     Object.defineProperty(window, '__TAURI_INTERNALS__', {
       value: {
         invoke: async (cmd: string, _args: any) => {
-          if (cmd === 'local_vault_status') return { unlocked: true, username: 'eonx_dev' }
+          if (cmd === 'local_vault_status') return { unlocked: true, username: 'demo_user' }
           if (cmd === 'local_get_onboarding_state') return { status: 'COMPLETED', currentStep: 6 }
           if (cmd === 'get_guardian_status') {
             return {

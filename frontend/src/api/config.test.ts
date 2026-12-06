@@ -19,7 +19,7 @@ describe('Config & Settings Validation Contracts', () => {
   })
 
   it('accepts remote HTTPS URLs with ports and API base paths', () => {
-    assert.strictEqual(isValidServerUrl('https://shinpo.eonx.dev').valid, true)
+    assert.strictEqual(isValidServerUrl('https://app.shinpo.dev').valid, true)
     assert.strictEqual(isValidServerUrl('https://api.my-domain.com:8443/api/').valid, true)
   })
 

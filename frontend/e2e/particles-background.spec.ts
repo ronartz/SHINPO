@@ -5,7 +5,7 @@ import fs from 'fs'
 const MOCK_USER = {
   id: 1,
   email: 'founder@shinpo.dev',
-  username: 'eonx',
+  username: 'demo-user',
   createdAt: '2026-10-01T00:00:00Z',
   updatedAt: '2026-10-01T00:00:00Z',
 }

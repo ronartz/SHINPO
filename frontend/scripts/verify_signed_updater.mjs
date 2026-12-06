@@ -3,8 +3,8 @@ import { mkdirSync, existsSync, statSync, readFileSync, copyFileSync } from 'nod
 import http from 'node:http'
 import path from 'node:path'
 
-const LOCAL_DIR = path.resolve('docs/qa/screenshots/updater')
-const ARTIFACT_DIR = '/home/eonx/.gemini/antigravity/brain/f0afd28c-f135-40af-b1b6-06fb605de59b/screenshots/updater'
+const LOCAL_DIR = path.resolve('test-results/updater')
+const ARTIFACT_DIR = process.env.SHINPO_ARTIFACT_DIR || LOCAL_DIR
 
 mkdirSync(LOCAL_DIR, { recursive: true })
 mkdirSync(ARTIFACT_DIR, { recursive: true })
@@ -57,6 +57,7 @@ async function startServer() {
 }
 
 function copyToArtifacts(filename) {
+  if (ARTIFACT_DIR === LOCAL_DIR) return
   const local = path.join(LOCAL_DIR, filename)
   const art = path.join(ARTIFACT_DIR, filename)
   if (existsSync(local)) {

@@ -3,7 +3,7 @@ import { mkdirSync, existsSync, statSync, readFileSync } from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 
-const EVIDENCE_DIR = '/home/eonx/.gemini/antigravity/brain/f0afd28c-f135-40af-b1b6-06fb605de59b/screenshots/final-ui-repair'
+const EVIDENCE_DIR = process.env.SHINPO_EVIDENCE_DIR || path.resolve('test-results/final-ui-repair')
 mkdirSync(EVIDENCE_DIR, { recursive: true })
 
 const DEFAULT_URL = process.env.SHINPO_URL || 'http://127.0.0.1:5173'
@@ -63,10 +63,10 @@ async function ensureServer(initialUrl) {
 console.log('=== SHINPO FINAL COMPOSITION REPAIR PLAYWRIGHT VERIFICATION ===')
 
 const userMockScript = () => {
-  localStorage.setItem('shinpo_local_vault_account', 'eonx_dev')
+  localStorage.setItem('shinpo_local_vault_account', 'demo_user')
   localStorage.setItem(
     'shinpo_auth_user',
-    JSON.stringify({ id: 1, username: 'eonx_dev', email: 'eonx@local.shinpo' })
+    JSON.stringify({ id: 1, username: 'demo_user', email: 'demo@local.shinpo' })
   )
   localStorage.setItem('shinpo_tutorial_completed', 'true')
   localStorage.setItem('shinpo_tutorial_dismissed', 'true')
@@ -82,7 +82,7 @@ const userMockScript = () => {
           platform: 'linux',
           warningOnlyRelease: true,
         }
-        if (cmd === 'local_vault_status') return { unlocked: true, username: 'eonx_dev' }
+        if (cmd === 'local_vault_status') return { unlocked: true, username: 'demo_user' }
         if (cmd === 'get_guardian_status') return {
           status: 'idle',
           observerStatus: 'active',
@@ -195,7 +195,7 @@ async function main() {
     // Type 'random gc' with a space to test validation
     await page.fill('#auth-identifier', 'random gc')
     if (await page.$('#auth-email')) {
-      await page.fill('#auth-email', 'diddyrandom@gmail.com')
+      await page.fill('#auth-email', 'demo@example.test')
     }
     await page.fill('#auth-password', 'shinpodemodemo_1')
 

@@ -1,8 +1,9 @@
 import { test, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
+import path from 'node:path'
 import { mkdirSync } from 'node:fs'
 
-const SCREENSHOTS_DIR = '/home/eonx/.gemini/antigravity/brain/f0afd28c-f135-40af-b1b6-06fb605de59b/screenshots/companion-indicator'
+const SCREENSHOTS_DIR = process.env.SHINPO_EVIDENCE_DIR || path.resolve('test-results/companion-indicator')
 
 const THEMES = [
   { name: 'Aurora Dark', theme: 'dark', brand: 'aurora', id: 'aurora-dark' },

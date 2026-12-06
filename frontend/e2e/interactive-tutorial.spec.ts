@@ -11,7 +11,7 @@ const MOCK_USER = {
   updatedAt: '2026-10-01T00:00:00Z',
 }
 
-const ARTIFACTS_SCREENSHOT_DIR = '/home/eonx/.gemini/antigravity/brain/f0afd28c-f135-40af-b1b6-06fb605de59b/screenshots/interactive-tutorial'
+const ARTIFACTS_SCREENSHOT_DIR = process.env.SHINPO_EVIDENCE_DIR || path.resolve('test-results/interactive-tutorial')
 
 async function setupMockRoutes(page: any, onboardingStatus: string = 'NOT_STARTED') {
   await page.route((url: URL) => url.pathname.startsWith('/api/'), async (route: any) => {

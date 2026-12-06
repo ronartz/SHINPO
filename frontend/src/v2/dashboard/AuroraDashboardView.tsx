@@ -370,7 +370,7 @@ export const AuroraDashboardView: React.FC<AuroraDashboardViewProps> = ({
             Dashboard
           </Typography>
           <Typography variant="body1" sx={{ color: 'text.secondary', fontSize: 15 }}>
-            {greetingTime}, {currentUser?.username || 'EONX'} · Your focus. Your progress. All in one place.
+            {greetingTime}, {currentUser?.username || 'Builder'} · Your focus. Your progress. All in one place.
           </Typography>
 
         </Box>

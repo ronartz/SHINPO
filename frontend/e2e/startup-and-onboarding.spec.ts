@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import path from 'node:path'
 import { mkdirSync } from 'node:fs'
 
-const ARTIFACTS_DIR = '/home/eonx/.gemini/antigravity/brain/f0afd28c-f135-40af-b1b6-06fb605de59b/screenshots/startup-onboarding'
+const ARTIFACTS_DIR = process.env.SHINPO_EVIDENCE_DIR || path.resolve('test-results/startup-onboarding')
 
 const MOCK_USER_ALICE = {
   id: 1,

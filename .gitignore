@@ -67,6 +67,7 @@ backups/
 release/
 
 # Local agent and workspace metadata
+.vscode/
 .agent/
 __agent__/
 .agents/
@@ -89,6 +90,7 @@ coverage/
 
 # Temporary script artifacts
 *_tmp/
+docs/qa/latest-release-gate.*
 docs/qa/screenshots/**/*.png
 docs/qa/screenshots/*.png
 !docs/qa/screenshots/final/*.png

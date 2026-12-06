@@ -107,6 +107,5 @@ The package bundles an optional browser companion for Chromium and Firefox.
 
 ## 6. How to Report Bugs
 
-Because this is a private beta distributed directly to friends:
-- Please message the app author directly with any issues, crashes, or visual glitches.
+When reporting issues, crashes, or visual glitches on GitHub Issues:
 - Include your Linux distribution version (`cat /etc/os-release`) and your desktop environment (GNOME, KDE, etc.).

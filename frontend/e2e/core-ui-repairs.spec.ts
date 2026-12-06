@@ -115,7 +115,7 @@ test.describe('OPERATION CORE UI REPAIR - Automated Acceptance Suite', () => {
                     memoryBytes: 512 * 1024 * 1024,
                     status: 'Running',
                     startedAt: '1700000100',
-                    user: 'eonx',
+                    user: 'demo-user',
                     shinpoPolicyState: 'ALLOWED',
                     policyReason: 'User app',
                     canControl: true,

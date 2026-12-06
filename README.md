@@ -334,10 +334,6 @@ npm --prefix frontend run tauri:build
 - 🌐 [Browser Companion Setup](docs/Browser-Companion-Install.md)
 - ⚠️ [Known Limits & Beta Characteristics](docs/KNOWN_LIMITS.md)
 - 🔒 [Privacy Summary](docs/PRIVACY.md) · [Security Policy](SECURITY.md)
-- 🏗️ [Standalone Runtime Architecture](docs/architecture/STANDALONE_RUNTIME.md)
-- 💻 [Frontend Architecture](docs/architecture/FRONTEND_ARCHITECTURE.md)
-- 🎨 [Design System](docs/architecture/DESIGN.md) · [Deployment Guide](docs/deployment/DEPLOYMENT.md)
-- 📖 [API Reference](docs/architecture/API_REFERENCE.md) · [Engineering Standards](docs/architecture/CODE_STANDARDS.md)
 - 🤝 [Contributing](CONTRIBUTING.md)
 
 ---
