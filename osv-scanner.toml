@@ -38,8 +38,16 @@ id = "GHSA-3g3m-2fjr-6pw4"
 reason = "Development-only npm tooling dependency (glob)."
 
 [[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+reason = "Development-only npm tooling dependency (glob 7.x/8.x/10.x in backstopjs and @wdio/*; fix requires breaking 14.0.6)."
+
+[[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
 reason = "Development-only npm tooling dependency (minimatch)."
+
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "Development-only npm tooling dependency (minimatch 9.x/10.x in @wdio/* and archiver; fix requires breaking 11.0.8)."
 
 [[IgnoredVulns]]
 id = "GHSA-mrhx-c7xc-m3w5"
